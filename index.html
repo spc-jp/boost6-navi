@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boost6 投稿ナビPro</title>
+    <style>
+        :root {
+            --main-color: #E77B25;
+            --sub-color: #DBB3E7;
+            --accent-color: #42B4FF;
+            --text-dark: #333333;
+            --text-gray: #666666;
+            --bg-color: #FAFAFA;
+            --card-bg: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            line-height: 1.6;
+            font-size: 16px;
+            padding-bottom: 40px;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--main-color);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            box-shadow: 0 4px 6px rgba(231, 123, 37, 0.2);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+            font-weight: normal;
+        }
+        
+        /* ヘッダー下のサブメッセージ */
+        .header-message {
+            font-size: 12px;
+            opacity: 0.85;
+            margin-top: 4px;
+            font-weight: normal;
+        }
+
+        /* Container */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* Sections */
+        .section-title {
+            font-size: 16px;
+            color: var(--main-color);
+            border-left: 4px solid var(--main-color);
+            padding-left: 10px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        /* Theme Buttons */
+        .theme-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .theme-btn {
+            background-color: white;
+            border: 2px solid var(--sub-color);
+            color: var(--text-dark);
+            padding: 15px 10px;
+            border-radius: 12px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .theme-btn.active {
+            background-color: var(--sub-color);
+            color: white;
+            border-color: var(--sub-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(219, 179, 231, 0.4);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .theme-btn:last-child {
+            grid-column: span 2;
+            background-color: #fff5f0;
+            border-color: var(--main-color);
+            color: var(--main-color);
+        }
+        
+        .theme-btn:last-child.active {
+            background-color: var(--main-color);
+            color: white;
+        }
+
+        /* Form Inputs */
+        .card {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            color: var(--text-gray);
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #FAFAFA;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            background-color: white;
+        }
+
+        .row-inputs {
+            display: flex;
+            gap: 15px;
+        }
+        .row-inputs > div {
+            flex: 1;
+        }
+
+        /* Chips / Suggestions */
+        .chip-container {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            font-size: 12px;
+            background-color: #f0f4f8;
+            color: var(--text-gray);
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            border: 1px solid #e0e0e0;
+            transition: all 0.2s;
+        }
+
+        .chip:hover {
+            background-color: #e3f2fd;
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .chip:active {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        /* Platform Checks */
+        .platform-checks {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-size: 15px;
+            user-select: none;
+        }
+
+        .checkbox-label input {
+            margin-right: 8px;
+            width: 20px;
+            height: 20px;
+            accent-color: var(--main-color);
+        }
+
+        /* Action Button Area */
+        .pre-button-message {
+            text-align: center;
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 10px;
+        }
+
+        .generate-btn {
+            width: 100%;
+            background-color: var(--main-color);
+            color: white;
+            border: none;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(231, 123, 37, 0.3);
+            transition: transform 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .generate-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Result Area */
+        .result-area {
+            margin-top: 30px;
+            display: none; /* Hidden by default */
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        textarea {
+            width: 100%;
+            height: 250px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            font-size: 15px;
+            resize: none;
+            margin-bottom: 10px;
+            font-family: inherit;
+        }
+
+        .copy-btn {
+            width: 100%;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Photo Hint Box */
+        .photo-hint-box {
+            margin-top: 20px;
+            background-color: #f0f7ff;
+            border: 2px dashed #a0cfff;
+            border-radius: 12px;
+            padding: 15px;
+            color: #444;
+        }
+
+        .photo-hint-title {
+            font-weight: bold;
+            font-size: 15px;
+            color: #0066cc;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .photo-hint-content ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .photo-hint-content li {
+            margin-bottom: 8px;
+            font-size: 14px;
+            line-height: 1.5;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .photo-hint-content li:before {
+            content: '👉';
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-size: 12px;
+        }
+
+        .photo-hint-content li:last-child {
+            margin-bottom: 0;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #333;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+        
+        /* Footer */
+        .footer-copyright {
+            text-align: center;
+            font-size: 12px;
+            color: #999;
+            margin-top: 40px;
+            padding-bottom: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Boost6 投稿ナビPro</h1>
+    <p class="subtitle">整えた想いを、言葉にする。</p>
+    <p class="header-message">売らなくていい。体の変化を伝えよう🌿</p>
+</header>
+
+<div class="container">
+
+    <!-- 1. Theme Selection -->
+    <div class="section-title">投稿テーマを選ぶ</div>
+    <div class="theme-grid" id="themeContainer">
+        <button class="theme-btn active" data-theme="recovery">回復ログ投稿</button>
+        <button class="theme-btn" data-theme="nightshift">夜勤あるある共感</button>
+        <button class="theme-btn" data-theme="sleep">深層睡眠ミニ知識</button>
+        <button class="theme-btn" data-theme="space">空間と安心感</button>
+        <button class="theme-btn" data-theme="repeat">リピート導線</button>
+    </div>
+
+    <!-- 2. Input Form -->
+    <div class="section-title">患者様・状況データ</div>
+    <div class="card">
+        <div class="row-inputs">
+            <div class="form-group">
+                <label>年代</label>
+                <select id="age">
+                    <option value="30代">30代</option>
+                    <option value="40代" selected>40代</option>
+                    <option value="50代">50代</option>
+                    <option value="60代">60代</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>職業</label>
+                <input type="text" id="job" placeholder="例：看護師、事務">
+                <div class="chip-container">
+                    <span class="chip" onclick="fillInput('job', '看護師')">看護師</span>
+                    <span class="chip" onclick="fillInput('job', '事務職')">事務職</span>
+                    <span class="chip" onclick="fillInput('job', '介護・保育')">介護・保育</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>😫 疲労ビフォー（来院時）</label>
+            <input type="text" id="fatigueBefore" placeholder="例：鉛のように重い">
+            <div class="chip-container">
+                <span class="chip" onclick="fillInput('fatigueBefore', '肩に石が乗っている')">肩に石🪨</span>
+                <span class="chip" onclick="fillInput('fatigueBefore', '背中が鉄板みたい')">背中が鉄板💥</span>
+                <span class="chip" onclick="fillInput('fatigueBefore', '息が吸いづらい')">息苦しい😮‍💨</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>😊 疲労アフター（施術後）</label>
+            <input type="text" id="fatigueAfter" placeholder="例：羽が生えたよう">
+            <div class="chip-container">
+                <span class="chip" onclick="fillInput('fatigueAfter', '視界がパッと明るい')">視界良好👀</span>
+                <span class="chip" onclick="fillInput('fatigueAfter', '背中に羽が生えた')">背中に羽🪽</span>
+                <span class="chip" onclick="fillInput('fatigueAfter', '呼吸が深くなった')">呼吸が深い🌿</span>
+            </div>
+        </div>
+
+        <div class="row-inputs">
+            <div class="form-group">
+                <label>😴 眠り悩み</label>
+                <input type="text" id="sleepBefore" placeholder="例：中途覚醒">
+                <div class="chip-container">
+                    <span class="chip" onclick="fillInput('sleepBefore', '夜中に何度も起きる')">中途覚醒🌖</span>
+                    <span class="chip" onclick="fillInput('sleepBefore', '寝ても疲れが取れない')">寝ても疲労感🔋</span>
+                    <span class="chip" onclick="fillInput('sleepBefore', '考え事が止まらない')">脳が過活動🧠</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>🛌 理想の睡眠</label>
+                <input type="text" id="sleepAfter" placeholder="例：朝までぐっすり">
+                <div class="chip-container">
+                    <span class="chip" onclick="fillInput('sleepAfter', 'アラーム前にスッキリ')">スッキリ目覚め☀️</span>
+                    <span class="chip" onclick="fillInput('sleepAfter', '朝まで一度も起きない')">朝まで熟睡🛌</span>
+                    <span class="chip" onclick="fillInput('sleepAfter', '泥のように眠る')">泥のように眠る💤</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row-inputs">
+            <div class="form-group">
+                <label>曜日</label>
+                <select id="dayOfWeek">
+                    <option value="月曜日">月曜日</option>
+                    <option value="火曜日">火曜日</option>
+                    <option value="水曜日">水曜日</option>
+                    <option value="木曜日">木曜日</option>
+                    <option value="金曜日" selected>金曜日</option>
+                    <option value="土曜日">土曜日</option>
+                    <option value="日曜日">日曜日</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>天気</label>
+                <select id="weather">
+                    <option value="晴れ" selected>晴れ☀️</option>
+                    <option value="雨">雨☔️</option>
+                    <option value="曇り">曇り☁️</option>
+                    <option value="雪">雪☃️</option>
+                    <option value="気圧低下">気圧注意🌀</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Platforms -->
+    <div class="section-title">投稿先</div>
+    <div class="platform-checks">
+        <label class="checkbox-label">
+            <input type="checkbox" id="checkInsta" checked> Instagram
+        </label>
+        <label class="checkbox-label">
+            <input type="checkbox" id="checkLine"> LINE
+        </label>
+        <label class="checkbox-label">
+            <input type="checkbox" id="checkGoogle"> Google Map
+        </label>
+    </div>
+
+    <!-- 4. Action -->
+    <p class="pre-button-message">今日も誰かの体は、回復を待っています🌿</p>
+    
+    <button class="generate-btn" id="generateBtn">
+        <span>✨</span> 今日の回復ストーリーをつくる🌙
+    </button>
+
+    <!-- 5. Output -->
+    <div class="result-area" id="resultArea">
+        <div class="section-title" style="margin-top: 20px;">今日の回復メッセージ</div>
+        <textarea id="outputText" readonly></textarea>
+        <button class="copy-btn" id="copyBtn">テキストをコピー</button>
+
+        <!-- Photo Hint Box -->
+        <div id="photoHintContainer" class="photo-hint-box">
+            <div class="photo-hint-title">📸 投稿写真のヒント（裏ワザ）</div>
+            <div id="photoHintContent" class="photo-hint-content">
+                <!-- Content will be injected here -->
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer-copyright">
+        テスト版（ベータ版） © 2026 SPC
+    </div>
+
+</div>
+
+<div class="toast" id="toast">回復メッセージをコピーしました🌙</div>
+
+<script>
+    // --- Store Info ---
+    const STORE_INFO = {
+        name: "Boost6",
+        address: "石川県 七尾市 米町64番地",
+        mapUrl: "https://maps.app.goo.gl/4S4YYJriQtF64Ns96",
+        hours: "10:00 - 20:00",
+        closed: "日曜日・第2/4月曜日",
+        phoneType: "LINEコール"
+    };
+
+    // Elements
+    const themeBtns = document.querySelectorAll('.theme-btn');
+    const generateBtn = document.getElementById('generateBtn');
+    const resultArea = document.getElementById('resultArea');
+    const outputText = document.getElementById('outputText');
+    const copyBtn = document.getElementById('copyBtn');
+    const toast = document.getElementById('toast');
+    const photoHintContent = document.getElementById('photoHintContent');
+
+    // State
+    let currentTheme = 'recovery';
+
+    // Theme Selection Logic
+    themeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            themeBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentTheme = btn.dataset.theme;
+        });
+    });
+
+    // Chip Click Logic
+    window.fillInput = (id, text) => {
+        const input = document.getElementById(id);
+        input.value = text;
+        input.style.borderColor = '#E77B25';
+        setTimeout(() => {
+            input.style.borderColor = '#ddd';
+        }, 300);
+    };
+
+    // Helper: Get Input Values with Fallbacks
+    const getVal = (id, fallback) => {
+        const val = document.getElementById(id).value.trim();
+        return val ? val : fallback;
+    };
+
+    // Helper: Get Weather Context Sentence
+    const getWeatherSentence = (weather) => {
+        if (weather === '晴れ') {
+            return `気持ちの良いお天気ですが、季節の変わり目は隠れ疲労に注意です☀️`;
+        } else if (weather === '雪') {
+            return `雪模様で足元も悪い中、ご来院ありがとうございます☃️ 体が芯から冷える日は自律神経も乱れがちです。`;
+        } else if (weather === '気圧低下') {
+            return `気圧の変化で、古傷や頭痛が出やすい日ですね🌀 無理せず過ごしてください。`;
+        } else {
+            return `${weather}の日は自律神経も乱れがち。溜め込む前にリセットすることが大切です。`;
+        }
+    };
+
+    // Helper: Build Hashtags with Store Info
+    const getHashtags = (job) => {
+        const baseTags = '#整体 #疲労回復 #自律神経ケア #快眠 #Boost6';
+        const locationTags = '#石川県 #七尾市 #米町 #七尾整体';
+        const jobTag = job ? `#${job.replace(/\s+/g, '')}` : '';
+        return `\n\n${baseTags} ${locationTags} ${jobTag}`;
+    };
+
+    // Helper: Build Footer for LINE/Google
+    const getStoreFooter = () => {
+        return `\n\n━━━━━━━━━━\n📍 ${STORE_INFO.name}\n${STORE_INFO.address}\n\n⏰ 営業時間: ${STORE_INFO.hours}\n💤 定休日: ${STORE_INFO.closed}\n\n📞 お問い合わせ: ${STORE_INFO.phoneType}\n🗺️ マップ: ${STORE_INFO.mapUrl}\n━━━━━━━━━━`;
+    };
+
+    // Helper: Get Photo Hints based on Theme
+    const getPhotoHints = (theme, weather) => {
+        // Shared snow hint if weather is snow
+        const snowHint = weather === '雪' ? '<li><b>雪景色</b>：院内から見た雪の様子。「暖かくしてます」のメッセージと共に☃️</li>' : '';
+
+        switch (theme) {
+            case 'recovery':
+                return `
+                    <ul>
+                        ${snowHint}
+                        <li><b>ビフォーアフター</b>：姿勢が良くなった後ろ姿（顔なしでOK！）</li>
+                        <li><b>施術後の「伸び」</b>：患者様が座って「う〜ん」と伸びをしている動画（5秒）</li>
+                        <li><b>スタッフの手元</b>：施術中の真剣な手元や、ホットタオルを準備する湯気の写真</li>
+                    </ul>`;
+            case 'nightshift':
+                return `
+                    <ul>
+                        ${snowHint}
+                        <li><b>夜明けの空</b>：「夜勤明けの皆さんお疲れ様」の文字を入れると共感UP！</li>
+                        <li><b>温かい飲み物</b>：施術後のハーブティーとお菓子の写真で「ホッ」とする感を演出</li>
+                        <li><b>暗めの照明</b>：少し照明を落とした、落ち着けるベッド周りの写真</li>
+                    </ul>`;
+            case 'sleep':
+                return `
+                    <ul>
+                        ${snowHint}
+                        <li><b>枕と手</b>：枕に手を置いている写真（寝具の質感と安心感）</li>
+                        <li><b>ワンポイント動画</b>：寝る前の「首のストレッチ」をスタッフが実演（10秒以内で）</li>
+                        <li><b>アロマの煙</b>：ディフューザーから出る蒸気の写真（リラックスイメージ）</li>
+                    </ul>`;
+            case 'space':
+                return `
+                    <ul>
+                        ${snowHint}
+                        <li><b>観葉植物越し</b>：植物越しに店内を撮ると、奥行きとプライベート感が出ます🌿</li>
+                        <li><b>間接照明</b>：夜の少し暗くなった店内の、落ち着く光をアップで</li>
+                        <li><b>待合室の椅子</b>：「ここで深呼吸してください」というメッセージと共に</li>
+                    </ul>`;
+            case 'repeat':
+                return `
+                    <ul>
+                        ${snowHint}
+                        <li><b>予約カード</b>：次回の予約カードを手渡している手元の写真</li>
+                        <li><b>お見送り</b>：玄関から外を見ているアングル（「またお待ちしています」感）</li>
+                        <li><b>笑顔のスタッフ</b>：胸に手を当てて「お大事に」とお辞儀している写真</li>
+                    </ul>`;
+            default:
+                return `
+                    <ul>
+                        <li><b>店内の季節感</b>：季節の花や飾り付けのワンポイント写真</li>
+                        <li><b>笑顔のスタッフ</b>：親しみやすさが伝わる、自然な笑顔の写真</li>
+                    </ul>`;
+        }
+    };
+
+    // Generator Logic
+    generateBtn.addEventListener('click', () => {
+        const data = {
+            age: getVal('age', '年代不明'),
+            job: getVal('job', 'お仕事'),
+            fatigueBefore: getVal('fatigueBefore', '辛い疲れ'),
+            fatigueAfter: getVal('fatigueAfter', 'スッキリした体'),
+            sleepBefore: getVal('sleepBefore', '眠りの浅さ'),
+            sleepAfter: getVal('sleepAfter', '質の高い睡眠'),
+            day: getVal('dayOfWeek', '今日'),
+            weather: getVal('weather', '晴れ')
+        };
+        
+        // Add weather sentence to data
+        data.weatherSentence = getWeatherSentence(data.weather);
+
+        const platforms = {
+            insta: document.getElementById('checkInsta').checked,
+            line: document.getElementById('checkLine').checked,
+            google: document.getElementById('checkGoogle').checked
+        };
+
+        let content = "";
+
+        // Template Branching
+        switch (currentTheme) {
+            case 'recovery':
+                content = generateRecoveryLog(data);
+                break;
+            case 'nightshift':
+                content = generateNightShift(data);
+                break;
+            case 'sleep':
+                content = generateSleepTrivia(data);
+                break;
+            case 'space':
+                content = generateSpace(data);
+                break;
+            case 'repeat':
+                content = generateRepeat(data);
+                break;
+            default:
+                content = generateRecoveryLog(data);
+        }
+
+        // Platform Append
+        if (platforms.insta) {
+            content += getHashtags(data.job);
+        }
+        
+        if (platforms.line || platforms.google) {
+             content += getStoreFooter();
+        }
+
+        // Output Text
+        outputText.value = content;
+
+        // Output Photo Hint with Weather context
+        photoHintContent.innerHTML = getPhotoHints(currentTheme, data.weather);
+
+        resultArea.style.display = 'block';
+        resultArea.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Copy Logic
+    copyBtn.addEventListener('click', () => {
+        outputText.select();
+        outputText.setSelectionRange(0, 99999);
+        try {
+            const successful = document.execCommand('copy');
+            if (successful) showToast();
+            else alert('コピーできませんでした。');
+        } catch (err) {
+            alert('コピーできませんでした。手動でコピーしてください。');
+        }
+    });
+
+    function showToast() {
+        toast.classList.add('show');
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 2000);
+    }
+
+    // --- Template Functions (Updated with sophisticated wording) ---
+
+    function generateRecoveryLog(d) {
+        return `${d.day}、お疲れ様です🌿\n\n本日は${d.age}・${d.job}のお客様にご来院いただきました。\n\n来院時は\n「${d.fatigueBefore}」\nと、限界の一歩手前のような状態でしたが…\n\n施術後は\n「${d.fatigueAfter}！」\nと、表情まで明るくなっていただけました✨\n\n${d.weatherSentence}\n\n「${d.sleepAfter}」を目指して、\n今夜はゆっくり自分を労ってあげてくださいね。`;
+    }
+
+    function generateNightShift(d) {
+        return `【${d.job}の方へ】夜勤明け、ちゃんと眠れていますか？🌙\n\n昼夜逆転の生活は、自律神経にとって過酷な環境です。\n\n「${d.sleepBefore}」\nそんなお悩みを抱えていませんか？\n\nBoost6では、強制的にスイッチをOFFにするのではなく、\n体が自然と「休むモード」に入れるよう調整します。\n\n施術後は「${d.fatigueAfter}」という嬉しいお声も。\n\n${d.job}のプロとして頑張るあなたの、\n一番の味方でいたいです。`;
+    }
+
+    function generateSleepTrivia(d) {
+        return `「${d.sleepBefore}」の原因、実は背中かもしれません🛌\n\n${d.day}の深層睡眠ミニ知識。\n\n呼吸が浅くなると、私たちの体は常に緊張状態（戦闘モード）になってしまいます。\nこれではどれだけ寝ても疲れが取れません。\n\n目指したいのは「${d.sleepAfter}」。\n\nそのためには、背骨周りの緊張を解くことが第一歩です。\n\n${d.age}からのメンテナンス、\n今からでも遅くありませんよ🌿`;
+    }
+
+    function generateSpace(d) {
+        return `ここは、忙しい日常から少し離れるための場所🌿\n\n${d.job}などで日々気を張っている${d.age}の方にこそ、\n「何もしない時間」が必要です。\n\n「${d.fatigueBefore}」と感じたら、\nそれは心からのSOSサイン。\n\nBoost6の空間は、入った瞬間から深呼吸できるよう\n香りや照明にもこだわっています。\n\n施術後の「${d.fatigueAfter}」感覚、\nぜひ体験しにいらしてください。\n\n${d.weatherSentence}`;
+    }
+
+    function generateRepeat(d) {
+        return `「調子が良い」を、当たり前にしませんか？✨\n\n痛みが出てからマイナスをゼロに戻すより、\nゼロをプラスにするメンテナンスの方が、\n体は圧倒的に楽になります。\n\n先日ご来院の${d.age}のお客様も、\n「${d.fatigueAfter}」状態をキープするために\n定期ケアを始められました。\n\nもう「${d.fatigueBefore}」には戻りたくないですよね。\n\n未来の自分のために、\n最高の「${d.sleepAfter}」を手に入れましょう🌿`;
+    }
+
+</script>
+
+</body>
+</html>
